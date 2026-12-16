@@ -3,7 +3,15 @@ set -eo pipefail
 export KUBECONFIG=/etc/kubernetes/admin.conf
 
 # node02 must have the required label
-LABEL=$(kubectl get node node02 -o jsonpath='{.metadata.labels.accelerator}' 2>/dev/null)
+if ! NODE_LABEL=$(kubectl get node node02 --ignore-not-found -o jsonpath='{.metadata.name}{" "}{.metadata.labels.accelerator}'); then
+  echo "FAIL: unable to query node02"
+  exit 1
+fi
+if [[ -z "$NODE_LABEL" ]]; then
+  echo "FAIL: node02 does not exist; this task requires two worker nodes"
+  exit 1
+fi
+read -r _ LABEL <<< "$NODE_LABEL"
 if [[ "$LABEL" != "nvidia-gpu" ]]; then
   echo "FAIL: node02 does not have label accelerator=nvidia-gpu (got: '$LABEL')"
   exit 1
