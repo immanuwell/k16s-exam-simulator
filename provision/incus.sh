@@ -20,8 +20,8 @@ if ! cmd_exists incus; then
 fi
 
 _incus_initialized() {
-  incus storage list 2>/dev/null | grep -q default \
-    && incus network list 2>/dev/null | grep -q incusbr0
+  incus storage show default &>/dev/null \
+    && incus network show incusbr0 &>/dev/null
 }
 
 if ! _incus_initialized; then

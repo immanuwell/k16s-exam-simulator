@@ -51,10 +51,10 @@ log_ok "Incus $(incus version 2>/dev/null | head -1)"
 
 # ── Initialize storage, bridge network, default profile ───────────────────
 
-incus storage list 2>/dev/null | grep -q default \
+incus storage show default &>/dev/null \
   || incus storage create default dir
 
-incus network list 2>/dev/null | grep -q incusbr0 \
+incus network show incusbr0 &>/dev/null \
   || incus network create incusbr0 \
        ipv4.address="${BRIDGE_ADDR}" \
        ipv4.dhcp=true \
